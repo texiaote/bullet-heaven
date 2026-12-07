@@ -1,0 +1,71 @@
+[gd_scene load_steps=10 format=3 uid="uid://main01"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player/combat_camera.gd" id="10"]
+[ext_resource type="PackedScene" uid="uid://player01" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://hud01" path="res://scenes/ui/hud.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://levelupui" path="res://scenes/ui/level_up_ui.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://gameoverui" path="res://scenes/ui/game_over_ui.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://heli01" path="res://scenes/rescue/helicopter.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/world/street_streamer.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/spawn/enemy_pool.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/spawn/spawn_manager.gd" id="9"]
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 1
+background_color = Color(0.03, 0.05, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.22, 0.3, 0.42, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.12
+fog_enabled = true
+fog_light_color = Color(0.35, 0.42, 0.55, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.15
+fog_aerial_perspective = 0.25
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_night")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 40, 0)
+light_color = Color(0.65, 0.72, 0.9, 1)
+light_energy = 0.32
+shadow_enabled = true
+directional_shadow_max_distance = 55.0
+
+[node name="StreetStreamer" type="Node3D" parent="."]
+script = ExtResource("7")
+
+[node name="EnemyPool" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="SpawnManager" type="Node3D" parent="."]
+script = ExtResource("9")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+
+[node name="CombatCamera" type="Camera3D" parent="."]
+script = ExtResource("10")
+
+[node name="Helicopter" parent="." instance=ExtResource("6")]
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+
+[node name="LevelUpUI" parent="." instance=ExtResource("4")]
+
+[node name="GameOverUI" parent="." instance=ExtResource("5")]
+
+[node name="DebugLayer" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="Label" type="Label" parent="DebugLayer"]
+offset_left = 16.0
+offset_top = 640.0
+offset_right = 800.0
+offset_bottom = 700.0
+text = "调试: [ ] 倍率  1-5 跳转阶段  F1 显示"
