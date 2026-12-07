@@ -23,6 +23,8 @@ func setup(player: Node3D, level: int) -> void:
 		b.set_meta("orbit_count", count)
 		b.set_meta("orbit_radius", radius)
 		_blades.append(b)
+		if b.has_method("configure"):
+			b.call("configure", 14.0 + _level * 7.0)
 
 
 func _process(delta: float) -> void:

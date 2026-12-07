@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://zombie01"]
+[gd_scene load_steps=7 format=3 uid="uid://zombie01"]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_base.gd" id="1"]
-[ext_resource type="Material" path="res://materials/zombie_clothes.tres" id="2"]
+[ext_resource type="Material" path="res://materials/zombie_skin.tres" id="2"]
+[ext_resource type="Material" path="res://materials/zombie_eyes.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/visual/step_animator.gd" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.32
@@ -9,7 +11,10 @@ height = 0.95
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
 radius = 0.3
-height = 0.85
+height = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+size = Vector3(0.16, 0.38, 0.18)
 
 [node name="Zombie" type="CharacterBody3D"]
 collision_layer = 2
@@ -22,12 +27,38 @@ shape = SubResource("CapsuleShape3D_1")
 
 [node name="Visual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+script = ExtResource("4")
+step_speed = 7.2
+leg_swing = 0.45
+irregular = 0.22
 
-[node name="Torso" type="MeshInstance3D" parent="Visual"]
+[node name="BodyPivot" type="Node3D" parent="Visual"]
+
+[node name="Torso" type="MeshInstance3D" parent="Visual/BodyPivot"]
 mesh = SubResource("CapsuleMesh_1")
 surface_material_override/0 = ExtResource("2")
 
-[node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0.55, 0)
+[node name="Head" type="MeshInstance3D" parent="Visual/BodyPivot"]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0.48, 0)
 mesh = SubResource("CapsuleMesh_1")
+surface_material_override/0 = ExtResource("2")
+
+[node name="EyeL" type="MeshInstance3D" parent="Visual/BodyPivot/Head"]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, -0.12, 0.08, 0.22)
+mesh = SubResource("CapsuleMesh_1")
+surface_material_override/0 = ExtResource("3")
+
+[node name="EyeR" type="MeshInstance3D" parent="Visual/BodyPivot/Head"]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 0.12, 0.08, 0.22)
+mesh = SubResource("CapsuleMesh_1")
+surface_material_override/0 = ExtResource("3")
+
+[node name="LegL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.28, 0)
+mesh = SubResource("BoxMesh_leg")
+surface_material_override/0 = ExtResource("2")
+
+[node name="LegR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.28, 0)
+mesh = SubResource("BoxMesh_leg")
 surface_material_override/0 = ExtResource("2")

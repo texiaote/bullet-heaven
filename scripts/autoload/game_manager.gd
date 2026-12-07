@@ -24,7 +24,7 @@ var time_scale_debug: float = 1.0
 var kills: int = 0
 var level: int = 1
 var xp: int = 0
-var xp_to_next: int = 8
+var xp_to_next: int = 5
 var is_running: bool = false
 var is_paused_levelup: bool = false
 var current_phase: Phase = Phase.SETTLE
@@ -42,7 +42,7 @@ func start_run() -> void:
 	kills = 0
 	level = 1
 	xp = 0
-	xp_to_next = 8
+	xp_to_next = 5
 	is_running = true
 	is_paused_levelup = false
 	current_phase = Phase.SETTLE
@@ -102,7 +102,7 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_to_next:
 		xp -= xp_to_next
 		level += 1
-		xp_to_next = int(8 + level * 4)
+		xp_to_next = int(5 + level * 3)
 		is_paused_levelup = true
 		get_tree().call_group("level_up_ui", "show_pick", level)
 	level_changed.emit(level, xp, xp_to_next)
@@ -136,6 +136,21 @@ func _emit_all() -> void:
 	run_time_changed.emit(seconds_remaining(), current_phase)
 	kills_changed.emit(kills)
 	level_changed.emit(level, xp, xp_to_next)
+
+
+func zombie_soft_cap() -> int:
+	match current_phase:
+		Phase.SETTLE:
+			return 28
+		Phase.GROUPS:
+			return 48
+		Phase.TIDES:
+			return 72
+		Phase.SIEGE:
+			return 92
+		Phase.RESCUE:
+			return 100
+	return 40
 
 
 func debug_set_time(seconds: float) -> void:

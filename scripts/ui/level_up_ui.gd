@@ -38,17 +38,24 @@ func _unhandled_input(event: InputEvent) -> void:
 func _generate_options() -> Array:
 	var types := [WeaponData.Type.HUAN_REN, WeaponData.Type.ZHUI_HUO, WeaponData.Type.CI_LANG]
 	types.shuffle()
+	var early := GameManager.elapsed < 6.0 * 60.0
 	var out: Array = []
 	for i in 3:
 		var t: WeaponData.Type = types[i % types.size()]
-		var is_up := randf() > 0.4
+		var is_up := randf() > (0.25 if early else 0.42)
+		var grant_lvl := 2 if is_up else 1
+		if early and not is_up and i == 0:
+			grant_lvl = 1
+			is_up = false
+		if early and i == 1 and randf() > 0.35:
+			t = WeaponData.Type.ZHUI_HUO if t != WeaponData.Type.ZHUI_HUO else WeaponData.Type.CI_LANG
 		var label: String
 		if is_up:
 			label = "强化 %s" % WeaponData.type_name(t)
-			out.append({"type": t, "level": 2, "label": label, "upgrade": true})
+			out.append({"type": t, "level": max(grant_lvl, 2), "label": label, "upgrade": true})
 		else:
 			label = "获得 %s" % WeaponData.type_name(t)
-			out.append({"type": t, "level": 1, "label": label, "upgrade": false})
+			out.append({"type": t, "level": grant_lvl, "label": label, "upgrade": false})
 	return out
 
 

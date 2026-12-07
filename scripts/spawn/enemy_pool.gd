@@ -19,13 +19,28 @@ func _ready() -> void:
 		_pool.append(z)
 
 
-func spawn_at(pos: Vector3, stats: Dictionary = {}) -> void:
+func active_zombie_count() -> int:
+	var n := 0
+	for e in _active:
+		if is_instance_valid(e) and not e.is_in_group("boss"):
+			n += 1
+	return n
+
+
+func can_spawn_zombie() -> bool:
+	return active_zombie_count() < GameManager.zombie_soft_cap()
+
+
+func spawn_at(pos: Vector3, stats: Dictionary = {}) -> bool:
+	if not can_spawn_zombie():
+		return false
 	var e := _acquire()
 	if e == null:
-		return
+		return false
 	e.global_position = pos
 	e.setup(stats)
 	_active.append(e)
+	return true
 
 
 func spawn_boss_at(pos: Vector3, kind: String) -> void:

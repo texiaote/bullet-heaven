@@ -34,7 +34,7 @@ var level: int = 1
 
 
 func power_score() -> float:
-	return base_power(type) * (1.0 + (level - 1) * 0.35)
+	return base_power(type) * (1.0 + (level - 1) * 0.55)
 
 
 func duplicate_weapon() -> WeaponData:

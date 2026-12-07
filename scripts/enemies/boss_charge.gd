@@ -6,6 +6,7 @@ var _state: State = State.IDLE
 var _charge_dir := Vector3.RIGHT
 var _timer: float = 0.0
 var _arrow: MeshInstance3D
+var _warn_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -30,14 +31,14 @@ func _ensure_arrow() -> void:
 		return
 	_arrow = MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(12, 0.05, 1.2)
+	mesh.size = Vector3(14, 0.06, 1.4)
 	_arrow.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 0.85, 0.1)
-	mat.emission_enabled = true
-	mat.emission = Color(1, 0.8, 0.1)
-	mat.emission_energy_multiplier = 1.5
-	_arrow.material_override = mat
+	_warn_mat = StandardMaterial3D.new()
+	_warn_mat.albedo_color = Color(1, 0.85, 0.1)
+	_warn_mat.emission_enabled = true
+	_warn_mat.emission = Color(1, 0.75, 0.05)
+	_warn_mat.emission_energy_multiplier = 2.2
+	_arrow.material_override = _warn_mat
 	add_child(_arrow)
 	_arrow.position = Vector3(0, 0.08, 0)
 
@@ -47,6 +48,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_timer -= delta
 	_arrow.visible = _state == State.TELEGRAPH
+	if _state == State.TELEGRAPH and _warn_mat:
+		_warn_mat.emission_energy_multiplier = 2.0 + sin(Time.get_ticks_msec() * 0.02) * 0.8
 	match _state:
 		State.IDLE:
 			velocity = Vector3.ZERO
@@ -59,24 +62,44 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0:
 				_start_charge()
 		State.CHARGE:
-			velocity = _charge_dir * 14.0
+			velocity = _charge_dir * 13.0
 			move_and_slide()
+			_check_charge_hits()
 			if _timer <= 0:
 				_state = State.IDLE
 				_timer = 2.5
 
 
+func _check_charge_hits() -> void:
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var body := col.get_collider()
+		if body and body.is_in_group("player") and body.has_method("take_damage"):
+			body.take_damage(38.0, global_position)
+			Hitstop.freeze(0.14)
+
+
 func _start_telegraph() -> void:
 	_state = State.TELEGRAPH
-	_timer = 1.0
-	_charge_dir = Vector3.RIGHT if randf() > 0.5 else Vector3.LEFT
+	_timer = 1.15
+	if _player:
+		var flat := _player.global_position - global_position
+		flat.y = 0
+		if flat.length_squared() > 0.01:
+			_charge_dir = Vector3(signf(flat.x), 0, 0)
+			if absf(flat.x) < 1.0:
+				_charge_dir = Vector3.RIGHT if randf() > 0.5 else Vector3.LEFT
+		else:
+			_charge_dir = Vector3.RIGHT if randf() > 0.5 else Vector3.LEFT
+	else:
+		_charge_dir = Vector3.RIGHT if randf() > 0.5 else Vector3.LEFT
 	_arrow.rotation.y = atan2(_charge_dir.z, _charge_dir.x)
 	AudioManager.play_sfx("charge_warn")
 
 
 func _start_charge() -> void:
 	_state = State.CHARGE
-	_timer = 0.9
+	_timer = 1.0
 	AudioManager.play_sfx("charge")
 
 

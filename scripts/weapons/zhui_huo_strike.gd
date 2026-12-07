@@ -31,6 +31,6 @@ func _apply_damage() -> void:
 		if body.is_in_group("enemy") and body.has_method("take_damage"):
 			body.take_damage(25.0 + _level * 8.0, global_position, true)
 		if body.is_in_group("enemy") and body.has_method("apply_stagger"):
-			body.apply_stagger(0.4)
+			body.apply_stagger(0.55)
 	Hitstop.freeze(0.05)
 	AudioManager.play_sfx("zhui_huo")
