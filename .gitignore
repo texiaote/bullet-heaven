@@ -1,7 +1,5 @@
 .godot/
 *.import
 
-# Export binaries (build locally via Godot or CI)
-build/*.x86_64
-build/*.pck
-build/*.zip
+# Export binaries (build locally via Godot or CI). Web/Linux 产物体积大，不入库。
+build/

@@ -14,7 +14,7 @@ func setup(stats: Dictionary = {}) -> void:
 	hp = max_hp
 	speed = 1.2
 	damage = 35.0
-	scale = Vector3.ONE * 3.0
+	scale = Vector3.ONE
 	_stomp_timer = 2.0
 
 

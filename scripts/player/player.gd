@@ -7,16 +7,18 @@ const KNOCKBACK_DECAY := 8.0
 var hp: float = 100.0
 var knockback := Vector3.ZERO
 var _flash: float = 0.0
+var invulnerable: bool = false
 
 @onready var visual: Node3D = $Visual
 @onready var weapons: WeaponController = $WeaponController
-@onready var camera: Camera3D = $Camera3D
+var camera: Camera3D
 
 
 func _ready() -> void:
 	add_to_group("player")
 	hp = max_hp
 	weapons.setup(self)
+	camera = get_tree().get_first_node_in_group("combat_camera") as Camera3D
 
 
 func _physics_process(delta: float) -> void:
@@ -45,8 +47,10 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: float, from_pos: Vector3) -> void:
+	if invulnerable or hp <= 0.0:
+		return
 	hp -= amount
-	_flash = 0.2
+	_flash = 0.18
 	var away := (global_position - from_pos).normalized()
 	knockback = away * 5.0 + Vector3(0, 0.15, 0)
 	Hitstop.freeze(0.06)

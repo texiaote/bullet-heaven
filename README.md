@@ -16,14 +16,24 @@
 2. 首次打开会导入资源（生成 `.godot/`，已 gitignore）。
 3. 按 **F5** 或点击「运行」启动主场景 `scenes/main.tscn`。
 
-### Linux 一键（已导出时）
+镜头是正交微俯视：街道沿屏幕左右（世界 X），建筑在画面上方细带，废车在下方路沿。头目不会拉近镜头。
+
+导出二进制体积大，**不提交进 Git**。本机生成：
+
+```bash
+# 需与编辑器同版本的 Export Templates（4.4.1）
+godot --headless --path . --export-release "Linux" build/bullet-heaven-linux.x86_64
+godot --headless --path . --export-release "Web" build/web/index.html
+# Web：在 build/web 起静态服务后打开 index.html（需能跑 wasm）
+python3 -m http.server 8080 --directory build/web
+```
+
+Linux 包跑起来：
 
 ```bash
 chmod +x build/bullet-heaven-linux.x86_64
 ./build/bullet-heaven-linux.x86_64
 ```
-
-导出产物默认不提交；本地导出见下文。
 
 ## 怎么玩
 
@@ -75,7 +85,7 @@ Web：新建 HTML5 预设并导出；此环境未默认附带 Web 构建产物�
 
 ## 已知问题（v1）
 
-- 场景仍为 **程序化几何 + PBR 材质**（湿润路面、路灯光锥、废车灯、桶火等），尚未替换为 Kenney 等外部模型包。
+- 角色与街景仍是**俯视可读的低模色块**（蓝帽衫、彩色外套丧尸、带齿环刃、黄箭头、巨尸踩踏圈）。Kenney 资源包下载在此环境失败，尚未换成外部 GLB。
 - 音频为占位逻辑（`AudioManager`），尚无真实音效文件。
 - 步态为 **四拍摆腿 + 起伏**（`StepAnimator`），非骨骼动画。
 - 升级面板打开时游戏逻辑暂停（含计时与刷怪）；拾取与行走捡装规则已生效。

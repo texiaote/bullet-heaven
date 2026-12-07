@@ -31,16 +31,23 @@ func _ensure_arrow() -> void:
 		return
 	_arrow = MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(14, 0.06, 1.4)
+	mesh.size = Vector3(9.0, 0.05, 0.42)
 	_arrow.mesh = mesh
 	_warn_mat = StandardMaterial3D.new()
 	_warn_mat.albedo_color = Color(1, 0.85, 0.1)
 	_warn_mat.emission_enabled = true
 	_warn_mat.emission = Color(1, 0.75, 0.05)
-	_warn_mat.emission_energy_multiplier = 2.2
+	_warn_mat.emission_energy_multiplier = 4.0
 	_arrow.material_override = _warn_mat
 	add_child(_arrow)
 	_arrow.position = Vector3(0, 0.08, 0)
+	var head := MeshInstance3D.new()
+	var hm := BoxMesh.new()
+	hm.size = Vector3(0.55, 0.05, 1.15)
+	head.mesh = hm
+	head.material_override = _warn_mat
+	head.position = Vector3(4.7, 0, 0)
+	_arrow.add_child(head)
 
 
 func _physics_process(delta: float) -> void:
@@ -77,6 +84,12 @@ func _check_charge_hits() -> void:
 		if body and body.is_in_group("player") and body.has_method("take_damage"):
 			body.take_damage(38.0, global_position)
 			Hitstop.freeze(0.14)
+
+
+func force_telegraph() -> void:
+	_ensure_arrow()
+	_start_telegraph()
+	_timer = 999.0
 
 
 func _start_telegraph() -> void:

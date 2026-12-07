@@ -29,6 +29,7 @@ func setup(stats: Dictionary = {}) -> void:
 	_flash = 0.0
 	visible = true
 	set_physics_process(true)
+	_roll_outfit()
 	_apply_elite_visual()
 
 
@@ -140,6 +141,33 @@ func _spawn_afterimage() -> void:
 	tween.tween_property(ghost, "position:y", ghost.position.y + 0.8, 0.55)
 	tween.parallel().tween_property(ghost, "scale", Vector3.ZERO, 0.55)
 	tween.tween_callback(ghost.queue_free)
+
+
+func _roll_outfit() -> void:
+	if mesh == null or is_in_group("boss"):
+		return
+	var jackets: Array[Color] = [
+		Color(0.45, 0.18, 0.16),
+		Color(0.18, 0.28, 0.42),
+		Color(0.28, 0.32, 0.22),
+		Color(0.55, 0.52, 0.48),
+		Color(0.22, 0.22, 0.24),
+	]
+	var jeans := Color(0.16, 0.2, 0.32)
+	var col: Color = jackets[randi() % jackets.size()]
+	for n in mesh.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.name.contains("Eye"):
+			continue
+		var m := StandardMaterial3D.new()
+		m.roughness = 0.78
+		if mi.name.contains("Leg"):
+			m.albedo_color = jeans
+		elif mi.name == "Head" or mi.name.contains("Torso"):
+			m.albedo_color = Color(0.38, 0.46, 0.34)
+		else:
+			m.albedo_color = col
+		mi.material_override = m
 
 
 func _apply_elite_visual() -> void:
