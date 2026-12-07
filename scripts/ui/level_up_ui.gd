@@ -15,7 +15,7 @@ func show_pick(_lvl: int) -> void:
 	for c in buttons.get_children():
 		c.queue_free()
 	var options := _generate_options()
-	for idx in options.size():
+	for idx in range(options.size()):
 		var opt: Dictionary = options[idx]
 		var btn := Button.new()
 		btn.text = "%d. %s" % [idx + 1, opt["label"]]
@@ -27,11 +27,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not panel.visible:
 		return
 	if event is InputEventKey and event.pressed:
-		var k := event.keycode
+		var key_ev := event as InputEventKey
+		var k: int = key_ev.keycode
 		if k >= KEY_1 and k <= KEY_3:
-			var i: int = int(k) - KEY_1
-			if i < buttons.get_child_count():
-				buttons.get_child(i).pressed.emit()
+			var pick_idx: int = k - KEY_1
+			if pick_idx < buttons.get_child_count():
+				(buttons.get_child(pick_idx) as BaseButton).pressed.emit()
 
 
 func _generate_options() -> Array:
