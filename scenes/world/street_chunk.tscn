@@ -1,0 +1,110 @@
+[gd_scene load_steps=5 format=3 uid="uid://streetchunk"]
+
+[ext_resource type="Script" path="res://scripts/world/street_chunk.gd" id="1"]
+[ext_resource type="Material" path="res://materials/asphalt.tres" id="2"]
+[ext_resource type="Material" path="res://materials/building.tres" id="3"]
+[ext_resource type="Material" path="res://materials/car_wreck.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_road"]
+size = Vector3(24, 0.2, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+size = Vector3(24, 0.2, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_building"]
+size = Vector3(4, 6, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_building"]
+size = Vector3(4, 6, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_car"]
+size = Vector3(2.2, 1.0, 1.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_car"]
+size = Vector3(2.2, 1.0, 1.0)
+
+[node name="StreetChunk" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Road" type="StaticBody3D" parent="." groups=["ground"]]
+collision_layer = 4
+collision_mask = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Road"]
+shape = SubResource("BoxShape_road")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Road"]
+mesh = SubResource("BoxMesh_road")
+surface_material_override/0 = ExtResource("2")
+
+[node name="CenterLine" type="MeshInstance3D" parent="Road"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("BoxMesh_road")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="B1" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/B1"]
+shape = SubResource("BoxShape_building")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/B1"]
+mesh = SubResource("BoxMesh_building")
+surface_material_override/0 = ExtResource("3")
+
+[node name="B2" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4, 7.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/B2"]
+shape = SubResource("BoxShape_building")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/B2"]
+mesh = SubResource("BoxMesh_building")
+surface_material_override/0 = ExtResource("3")
+
+[node name="B3" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.5, 7)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/B3"]
+shape = SubResource("BoxShape_building")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Buildings/B3"]
+mesh = SubResource("BoxMesh_building")
+surface_material_override/0 = ExtResource("3")
+
+[node name="Cars" type="Node3D" parent="."]
+
+[node name="Car1" type="StaticBody3D" parent="Cars" groups=["car_roof"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0.35, -6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cars/Car1"]
+shape = SubResource("BoxShape_car")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cars/Car1"]
+mesh = SubResource("BoxMesh_car")
+surface_material_override/0 = ExtResource("4")
+
+[node name="Car2" type="StaticBody3D" parent="Cars" groups=["car_roof"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 0.35, -6.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cars/Car2"]
+shape = SubResource("BoxShape_car")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cars/Car2"]
+mesh = SubResource("BoxMesh_car")
+surface_material_override/0 = ExtResource("4")
+
+[node name="StreetLamp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2)
+
+[node name="Pole" type="MeshInstance3D" parent="StreetLamp"]
+transform = Transform3D(0.08, 0, 0, 0, 3.5, 0, 0, 0, 0.08, 0, 1.75, 0)
+mesh = SubResource("BoxMesh_car")
+
+[node name="Light" type="OmniLight3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 1.2
+omni_range = 12.0
